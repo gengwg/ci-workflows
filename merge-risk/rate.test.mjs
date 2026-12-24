@@ -42,8 +42,11 @@ test("the model's reason cannot add markup, links, mentions or lines", () => {
   assert.doesNotMatch(line, /@octocat|https:\/\/|www\./);
 });
 
-test("a long reason is cut", () => {
-  assert.ok(riskLine(rating("low", "word ".repeat(200)), []).length < 260);
+test("a long reason is cut at a word", () => {
+  const line = riskLine(rating("low", "word ".repeat(200)), ["high"]);
+  assert.ok(line.length < 260);
+  assert.match(line, /word…; 1 high finding open\.$/);
+  assert.match(riskLine(rating("low", "word ".repeat(200)), []), /word…$/);
 });
 
 test("an earlier finding missing from this run stays open through its thread", () => {

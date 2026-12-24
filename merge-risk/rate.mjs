@@ -1,6 +1,6 @@
 export const LEVELS = ["low", "medium", "high", "critical"];
 const REVIEWER = "github-actions";
-const REASON_LIMIT = 160;
+const REASON_LIMIT = 200;
 
 const rank = (level) => LEVELS.indexOf(level);
 
@@ -80,7 +80,7 @@ export function openFindings(findings, threads) {
 // The reason is model output steered by the diff, posted under a trusted name.
 function plain(text) {
   let s = text.replace(/\s+/g, " ").trim().replace(/\.+$/, "");
-  if (s.length > REASON_LIMIT) s = `${s.slice(0, REASON_LIMIT).trimEnd()}…`;
+  if (s.length > REASON_LIMIT) s = `${s.slice(0, REASON_LIMIT).replace(/\s+\S*$/, "")}…`;
   return s
     .replace(/[\\`*_{}[\]<>#|~]/g, "\\$&")
     .replace(/@/g, "@\u200b")
@@ -98,7 +98,8 @@ export function riskLine({ level, reason }, severities) {
   const open = total
     ? `; ${serious.map(({ severity, count }) => `${count} ${severity}`).join(" and ")} finding${total === 1 ? "" : "s"} open`
     : "";
-  return `**Merge risk: ${final ?? "not rated"}.** ${plain(reason)}${open}.`;
+  const text = `${plain(reason)}${open}`;
+  return `**Merge risk: ${final ?? "not rated"}.** ${text}${text.endsWith("…") ? "" : "."}`;
 }
 
 export function addLine(body, line) {
