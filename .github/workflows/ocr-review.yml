@@ -41,9 +41,9 @@ jobs:
         # No checkout step: the action checks out the base with full history
         # and fetches the PR head itself. It installs the CLI at run time, so
         # pin both the action and ocr_version.
-        uses: alibaba/open-code-review@445ad9dea3057346986197385858a1a281253cc9  # v1.13.13
+        uses: alibaba/open-code-review@a4057fb8d401866eeb54b7317802fcff27d78b5c  # v1.15.1
         with:
-          ocr_version: '1.13.13'
+          ocr_version: '1.15.1'
           llm_url: ${{ inputs.llm_url }}
           llm_auth_token: ${{ secrets.llm_auth_token }}
           llm_model: ${{ inputs.llm_model }}
