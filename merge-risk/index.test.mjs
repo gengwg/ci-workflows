@@ -18,7 +18,7 @@ const answer = (level, reason = "Changes a parser") => ({
   choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ reason, level }) } }],
 });
 
-async function run({ result = complete(), llm = answer("low"), llmStatus = 200, headNow = "h1", threadPages = [[]], diffStatus = 200, patchStatus = 200, llmToken = "llm-secret" } = {}) {
+async function run({ result = complete(), llm = answer("low"), llmStatus = 200, headNow = "h1", threadPages = [[]], diffStatus = 200, patchStatus = 200, graphqlStatus = 200, llmToken = "llm-secret" } = {}) {
   const seen = { patched: null, llmRequest: null, diffPath: null };
   const server = createServer(async (req, res) => {
     let raw = "";
@@ -29,6 +29,7 @@ async function run({ result = complete(), llm = answer("low"), llmStatus = 200, 
       return send(llmStatus, llm);
     }
     if (req.url === "/graphql") {
+      if (graphqlStatus !== 200) return send(graphqlStatus, {});
       const page = Number(JSON.parse(raw).variables.after ?? 0);
       const next = page + 1 < threadPages.length;
       return send(200, { data: { repository: { pullRequest: { reviewThreads: { nodes: threadPages[page], pageInfo: { hasNextPage: next, endCursor: String(page + 1) } } } } } });
@@ -109,6 +110,11 @@ for (const [name, options] of [
 
 test("still names open high findings when the model call fails", async () => {
   const r = await run({ llmStatus: 500, result: complete([{ path: "a.js", severity: "high", content: "x" }]) });
+  assert.match(r.patched, /not rated\.\*\* .*1 high finding open/);
+});
+
+test("still names this run's high findings when the threads cannot be read", async () => {
+  const r = await run({ graphqlStatus: 502, result: complete([{ path: "a.js", severity: "high", content: "x" }]) });
   assert.match(r.patched, /not rated\.\*\* .*1 high finding open/);
 });
 

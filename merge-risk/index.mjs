@@ -85,6 +85,7 @@ async function rate() {
   try {
     const review = readReview();
     const findings = review.comments ?? [];
+    // Without the threads, name at least what this run found.
     open = openFindings(findings, []);
     open = openFindings(findings, await readThreads());
     if (!FINISHED.includes(review.manifest?.terminal_state ?? review.status)) throw new Error("the review did not finish");
