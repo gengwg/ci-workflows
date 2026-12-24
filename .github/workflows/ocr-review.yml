@@ -14,10 +14,6 @@ on:
         description: Model name at that endpoint
         type: string
         required: true
-      merge_risk:
-        description: Add an advisory merge risk rating to the summary comment
-        type: boolean
-        default: false
     secrets:
       # Not required: fork and Dependabot callers have no secrets, and the
       # job skips them anyway.
@@ -66,26 +62,6 @@ jobs:
         run: |
           echo "::error::Review finished but no summary comment was posted"
           exit 1
-      # The rating is advisory, so neither step may fail the job. Without the
-      # result it says "not rated". The artifact name is the action's own.
-      - name: Fetch the review result
-        if: inputs.merge_risk
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: ocr-review-result-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ocr-review-result
-      - name: Rate the merge risk
-        if: inputs.merge_risk
-        continue-on-error: true
-        # $/ is this repo at the commit this workflow file came from.
-        uses: $/merge-risk
-        with:
-          result_path: ${{ runner.temp }}/ocr-review-result/ocr-result.json
-          summary_comment_url: ${{ steps.ocr.outputs.summary_comment_url }}
-          llm_url: ${{ inputs.llm_url }}
-          llm_model: ${{ inputs.llm_model }}
-          llm_auth_token: ${{ secrets.llm_auth_token }}
       # On failure, timeout or cancel the action leaves the last summary
       # untouched, so an earlier all-clear would still show. Rewrite it in
       # place, keeping the marker the action uses to find it, so the next
