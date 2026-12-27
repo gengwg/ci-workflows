@@ -37,6 +37,16 @@ jobs:
       group: ocr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     steps:
+      # An empty secret looks set in the repository settings, and the CLI only
+      # says that "auth_token_cmd produced empty output".
+      - name: Require the review key
+        env:
+          KEY: ${{ secrets.llm_auth_token }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::The review key is missing or empty. Set the secret passed as llm_auth_token."
+            exit 1
+          fi
       - id: ocr
         # No checkout step: the action checks out the base with full history
         # and fetches the PR head itself. It installs the CLI at run time, so
